@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLAME — DJ Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset ─────────────────────────────────────── */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      width: 100%;
+      background: #000;
+      cursor: default;
+    }
+
+    /* ══════════════════════════════════════════════════
+       CUSTOM NEON CURSOR
+    ══════════════════════════════════════════════════ */
+    .custom-cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.05s ease;
+      box-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(0,255,200,0.6);
+    }
+
+    .cursor-follower {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease-out, border-color 0.3s ease, width 0.3s ease, height 0.3s ease;
+    }
+
+    /* ══════════════════════════════════════════════════
+       FIXED NAVBAR & EQUALIZER VISUALIZER
+    ══════════════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      pointer-events: auto;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .nav-brand {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: #fff;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-brand .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: #ff3300;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ff3300;
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .equalizer-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+    }
+
+    .equalizer-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .equalizer-bar {
+      width: 3px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 2px;
+      animation: eqBounce 1s infinite alternate ease-in-out;
+    }
+
+    .equalizer-bar:nth-child(1) { height: 60%; animation-delay: 0.1s; }
+    .equalizer-bar:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+    .equalizer-bar:nth-child(3) { height: 40%; animation-delay: 0.2s; }
+    .equalizer-bar:nth-child(4) { height: 80%; animation-delay: 0.4s; }
+    .equalizer-bar:nth-child(5) { height: 50%; animation-delay: 0.15s; }
+
+    @keyframes eqBounce {
+      0% { height: 20%; }
+      100% { height: 100%; }
+    }
+
+    .equalizer-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════════════════════════
+       HERO STATS BAR (PAGE 1)
+    ══════════════════════════════════════════════════ */
+    .hero-stats {
+      position: absolute;
+      top: 15%;
+      right: 5%;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeSlideUp 1s ease 2.5s forwards;
+    }
+
+    .stat-item {
+      text-align: right;
+      border-right: 2px solid rgba(255,255,255,0.3);
+      padding-right: 1rem;
+    }
+
+    .stat-num {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 12px rgba(255,255,255,0.3);
+    }
+
+    .stat-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+    }
+
+    /* Laser light effect */
+    .laser-beam {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 100vh;
+      background: linear-gradient(to bottom, rgba(0,255,200,0.6), transparent);
+      box-shadow: 0 0 15px rgba(0,255,200,0.8);
+      pointer-events: none;
+      z-index: 1;
+      transform-origin: top center;
+      animation: laserSweep 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes laserSweep {
+      0% { transform: rotate(-35deg); opacity: 0.2; }
+      50% { opacity: 0.6; }
+      100% { transform: rotate(35deg); opacity: 0.2; }
+    }
+
+    /* ══════════════════════════════════════════════════
+       MARQUEE TOUR TICKER (TRANSITION 1)
+    ══════════════════════════════════════════════════ */
+    .marquee-ticker {
+      position: absolute;
+      top: 15%;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+
+    .marquee-content {
+      display: inline-block;
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.4em;
+      color: #fff;
+      text-transform: uppercase;
+      animation: marqueeScroll 25s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ══════════════════════════════════════════════════
+       TRACK HUD CARD (PAGE 2 VIDEO)
+    ══════════════════════════════════════════════════ */
+    .track-hud {
+      position: absolute;
+      top: 12%;
+      left: 5%;
+      z-index: 3;
+      background: rgba(0,0,0,0.4);
+      border-left: 2px solid rgba(255,255,255,0.4);
+      padding: 0.8rem 1.2rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+    }
+
+    .scene-video.active .track-hud {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .track-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.9);
+      text-transform: uppercase;
+    }
+
+    .track-meta {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.3rem;
+      text-transform: uppercase;
+    }
+
+    /* Video controls */
+    .video-sound-toggle {
+      position: absolute;
+      top: 12%;
+      right: 5%;
+      z-index: 3;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .video-sound-toggle:hover {
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    /* ══════════════════════════════════════════════════
+       TOUR DATES WIDGET (PAGE 3)
+    ══════════════════════════════════════════════════ */
+    .tour-widget {
+      position: absolute;
+      top: 15%;
+      right: 5%;
+      z-index: 4;
+      max-width: 300px;
+      text-align: right;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease 0.6s, transform 1s ease 0.6s;
+    }
+
+    .tour-title {
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .tour-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .tour-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.4);
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 0.4rem;
+    }
+
+    .tour-item .date {
+      color: rgba(255,255,255,0.8);
+    }
+
+    /* ══════════════════════════════════════════════════
+       GALLERY BADGES (PAGE 4)
+    ══════════════════════════════════════════════════ */
+    .card-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      z-index: 5;
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.6);
+      padding: 0.3rem 0.6rem;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(4px);
+      text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════════════════════════
+       BOOKING MATRIX & SOCIALS (PAGE 5)
+    ══════════════════════════════════════════════════ */
+    .social-matrix {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+      justify-content: flex-end;
+    }
+
+    .social-matrix a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+      pointer-events: auto;
+    }
+
+    .social-matrix a:hover {
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    }
+
+    .booking-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.7rem 1.8rem;
+      font-family: 'Syncopate', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: #000;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      pointer-events: auto;
+      transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .booking-btn:hover {
+      background: #ff3300;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(255,51,0,0.6);
+    }
+
+    /* ══════════════════════════════════════════════════
+       GLOBAL ANIMATION SYSTEMS
+    ══════════════════════════════════════════════════ */
+
+    /* ── Ember / Smoke Particles ── */
+    .ember-container {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ember {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+    }
+
+    .ember--fire {
+      background: radial-gradient(circle, rgba(255,120,20,0.9), rgba(255,60,0,0.3), transparent);
+      box-shadow: 0 0 6px rgba(255,100,20,0.4), 0 0 12px rgba(255,60,0,0.15);
+      animation: emberRise linear infinite;
+    }
+
+    .ember--smoke {
+      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent);
+      animation: smokeRise linear infinite;
+    }
+
+    @keyframes emberRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0;
+      }
+      10% { opacity: 1; }
+      60% { opacity: 0.8; }
+      100% {
+        transform: translate3d(var(--drift-x, 20px), -100vh, 0) scale(0.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes smokeRise {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.06; }
+      70% { opacity: 0.03; }
+      100% {
+        transform: translate3d(var(--drift-x, -30px), -80vh, 0) scale(3) rotate(120deg);
+        opacity: 0;
+      }
+    }
+
+    /* ── Scanline Glitch Overlay ── */
+    .scanline-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .scanline-overlay::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      animation: scanlineSweep 4s linear infinite;
+    }
+
+    .scanline-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+    }
+
+    @keyframes scanlineSweep {
+      0% { top: -2px; }
+      100% { top: 100%; }
+    }
+
+    /* ── Typewriter Reveal ── */
+    .typewriter-reveal .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+      transition: opacity 0.5s ease, transform 0.5s ease, filter 0.5s ease;
+    }
+
+    .typewriter-reveal.revealed .word {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* ── Beat Pulse ── */
+    @keyframes beatPulse {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(0) scale(1.03); }
+    }
+
+    .beat-pulse {
+      animation: beatPulse 0.6s ease-in-out infinite;
+    }
+
+    /* ── Breathing Glow on accent lines ── */
+    @keyframes breatheGlow {
+      0%, 100% { opacity: 0.5; box-shadow: 0 0 4px rgba(255,255,255,0.1); }
+      50% { opacity: 1; box-shadow: 0 0 12px rgba(255,255,255,0.2); }
+    }
+
+    .hero-tagline .accent-line,
+    .page3-description .accent-line,
+    .page5-cta .accent-line {
+      animation: lineExpand 1.2s ease 2.6s both, breatheGlow 3s ease-in-out infinite 3.8s;
+    }
+
+    /* ── Pulsing glow on FLAME text ── */
+    @keyframes flamePulse {
+      0%, 100% { text-shadow: 0 0 10px rgba(255,120,20,0), 0 2px 8px rgba(0,0,0,0.25); }
+      50% { text-shadow: 0 0 20px rgba(255,120,20,0.15), 0 0 40px rgba(255,60,0,0.08), 0 2px 8px rgba(0,0,0,0.25); }
+    }
+
+    .flame-text {
+      animation: flamePulse 4s ease-in-out infinite 3s;
+    }
+
+    /* ── Hover micro-interactions ── */
+    .hero-tagline {
+      transition: transform 0.4s ease;
+    }
+    .hero-tagline:hover {
+      transform: translateY(-4px);
+    }
+
+    .scroll-hint {
+      transition: transform 0.3s ease;
+    }
+    .scroll-hint:hover {
+      transform: translateX(-50%) scale(1.15);
+    }
+    .scroll-hint:hover span {
+      color: rgba(255,255,255,0.7);
+    }
+
+    .transition-text {
+      transition: letter-spacing 0.6s ease, color 0.6s ease;
+    }
+    .transition-text:hover {
+      letter-spacing: 0.8em;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .transition-quote p {
+      transition: color 0.5s ease, letter-spacing 0.5s ease;
+    }
+    .transition-quote:hover p {
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.5em;
+    }
+
+    .transition-gallery-text p {
+      transition: letter-spacing 0.5s ease, color 0.5s ease;
+    }
+    .transition-gallery-text:hover p {
+      letter-spacing: 0.7em;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .video-caption h3 {
+      transition: letter-spacing 0.5s ease;
+    }
+    .scene-video.active .video-caption h3 {
+      animation: subtleGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes subtleGlow {
+      0%, 100% { text-shadow: 0 2px 20px rgba(0,0,0,0.6); }
+      50% { text-shadow: 0 2px 30px rgba(255,255,255,0.15), 0 0 60px rgba(255,120,20,0.08); }
+    }
+
+    /* ── Page 3/5 title enhanced glitch ── */
+    @keyframes intensiveGlitch {
+      0%, 88%, 92%, 96%, 100% {
+        text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+      }
+      89% {
+        text-shadow: -6px 0 rgba(255,0,60,0.7), 6px 0 rgba(0,255,255,0.7);
+      }
+      90% {
+        text-shadow: 5px 0 rgba(255,0,255,0.6), -5px 0 rgba(0,255,0,0.6);
+      }
+      91% {
+        text-shadow: -3px 2px rgba(255,0,0,0.8), 3px -2px rgba(0,100,255,0.8);
+      }
+      93% {
+        text-shadow: 4px 0 rgba(255,0,100,0.5), -4px 0 rgba(0,200,255,0.5);
+      }
+      95% {
+        text-shadow: -5px 0 rgba(255,100,0,0.6), 5px 0 rgba(100,0,255,0.6);
+      }
+    }
+
+    /* ── Gallery card glitch hover ── */
+    @keyframes cardGlitch {
+      0%, 90%, 100% { clip-path: inset(0 0 0 0); }
+      92% { clip-path: inset(20% 0 60% 0); }
+      94% { clip-path: inset(40% 0 20% 0); }
+      96% { clip-path: inset(60% 0 10% 0); }
+      98% { clip-path: inset(10% 0 70% 0); }
+    }
+
+    .gallery-card:hover .card-inner {
+      animation: cardGlitch 2s steps(1, end) infinite;
+    }
+
+    .gallery-card .card-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.02) 50%, transparent 100%);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .gallery-card:hover .card-inner::after {
+      transform: translateX(100%);
+    }
+
+    /* ══════════════════════════════════════════════════
+       SHARED SCENE STYLES
+    ══════════════════════════════════════════════════ */
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .scene .bg {
+      position: absolute;
+      top: -15%;
+      bottom: -15%;
+      left: -10%;
+      right: -10%;
+      z-index: 0;
+    }
+
+    .scene .bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.85);
+      will-change: transform;
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 1 — DJ Stage
+    ══════════════════════════════════════════════════ */
+    .scene-1 {
+      z-index: 2;
+    }
+
+    /* ── Table / DJ Booth ── */
+    .table-layer {
+      position: absolute;
+      z-index: 3;
+      width: 72.74%;
+      left: 8.4%;
+      bottom: 0;
+      animation: slideUpTable 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+    }
+
+    .table-layer img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: brightness(0.85);
+    }
+
+    /* ── Person / DJ Page 1 (behind table) ── */
+    .person-layer {
+      position: absolute;
+      z-index: 2;
+      width: 14%;
+      left: 33%;
+      bottom: 12%;
+      animation: slideUpPerson 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+    }
+
+    .person-layer img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .parallax-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+    }
+
+    /* Extension to hide bottom gap during parallax */
+    .fade-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, #000 100%);
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .black-extension {
+      position: absolute;
+      top: 99%;
+      left: -100vw;
+      width: 300vw;
+      height: 100vh;
+      background: #000;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    /* ── FLAME TEXT — behind person, in front of background ── */
+    .flame-text-layer {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+      padding-bottom: 22%;
+    }
+
+    .flame-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 14rem);
+      font-weight: 700;
+      letter-spacing: 0.4em;
+      color: rgba(255, 255, 255, 0.95);
+      text-transform: uppercase;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transform: scaleX(1.3);
+      position: relative;
+    }
+
+    /* Each letter animated in by JS */
+    .flame-text .char {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(12px);
+      transform: translateY(40px) scale(0.6);
+    }
+
+    /* Odd letters rise from below, even drop from above */
+    .flame-text .char:nth-child(odd) {
+      animation: charFromBelow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 djFlicker 3.5s linear 2s infinite;
+    }
+    .flame-text .char:nth-child(even) {
+      animation: charFromAbove 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 djFlicker 2.8s linear 2.5s infinite reverse;
+    }
+
+    /* Stagger delays */
+    .flame-text .char:nth-child(1) { animation-delay: 0.3s, 2s; }
+    .flame-text .char:nth-child(2) { animation-delay: 0.5s, 2.2s; }
+    .flame-text .char:nth-child(3) { animation-delay: 0.7s, 2.4s; }
+    .flame-text .char:nth-child(4) { animation-delay: 0.9s, 2.6s; }
+    .flame-text .char:nth-child(5) { animation-delay: 1.1s, 2.8s; }
+
+    @keyframes charFromBelow {
+      0% { opacity: 0; filter: blur(12px); transform: translateY(40px) scale(0.6); }
+      70% { opacity: 1; filter: blur(0); transform: translateY(-6px) scale(1.05); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+    }
+
+    @keyframes charFromAbove {
+      0% { opacity: 0; filter: blur(12px); transform: translateY(-40px) scale(0.6); }
+      70% { opacity: 1; filter: blur(0); transform: translateY(6px) scale(1.05); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+    }
+
+    @keyframes djFlicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(255,255,255,0.4);
+      }
+      20%, 24%, 55% {
+        opacity: 0.3;
+        text-shadow: none;
+      }
+    }
+
+    .flame-text::before { display: none; }
+
+    /* ── Subtle shadow on person for depth ── */
+    .person-layer img {
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3))
+              drop-shadow(0 0 8px rgba(0,0,0,0.2));
+    }
+
+    /* ── Page 1 Keyframes ── */
+    @keyframes slideUpTable {
+      0% { transform: translateY(110%); opacity: 0; }
+      40% { opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes slideUpPerson {
+      0% { transform: translateY(120%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ── Ambient glow on stage ── */
+    .scene-1::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 60% 40% at 42% 55%,
+        rgba(100, 255, 100, 0.06) 0%,
+        transparent 70%
+      );
+      opacity: 0;
+      animation: glowIn 2s ease 2s forwards;
+    }
+
+    @keyframes glowIn {
+      to { opacity: 1; }
+    }
+
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION ZONE — smooth crossfade between pages
+    ══════════════════════════════════════════════════ */
+    .transition-zone {
+      position: relative;
+      height: 60vh;
+      z-index: 3;
+      /* Gradient from page 1's bottom color into page 2's dark */
+      background: linear-gradient(
+        to bottom,
+        #000 0%,
+        #040a0d 40%,
+        #060d10 100%
+      );
+      overflow: hidden;
+    }
+
+    /* Floating particles / dust effect in transition */
+    .transition-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.2), transparent),
+        radial-gradient(1px 1px at 80% 20%, rgba(255,255,255,0.15), transparent),
+        radial-gradient(1px 1px at 35% 80%, rgba(255,255,255,0.25), transparent),
+        radial-gradient(1px 1px at 70% 50%, rgba(255,255,255,0.2), transparent);
+      animation: dustDrift 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes dustDrift {
+      0% { transform: translateY(0); opacity: 0.5; }
+      100% { transform: translateY(-20px); opacity: 1; }
+    }
+
+    .transition-text {
+      position: absolute;
+      bottom: 15%;
+      width: 100%;
+      text-align: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      letter-spacing: 0.5em;
+      color: rgba(255,255,255, 0.25);
+      text-transform: uppercase;
+    }
+
+
+    /* ══════════════════════════════════════════════════
+       PAGE 2 — Video Showcase
+    ══════════════════════════════════════════════════ */
+    .scene-video {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .scene-video video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 1.2s ease, transform 1.8s ease;
+    }
+
+    .scene-video.active video {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Cinematic letterbox bars */
+    .scene-video::before,
+    .scene-video::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      height: 8%;
+      background: #000;
+      z-index: 2;
+      transform: scaleY(1);
+      transition: transform 1.5s ease 0.5s;
+    }
+    .scene-video::before { top: 0; transform-origin: top; }
+    .scene-video::after { bottom: 0; transform-origin: bottom; }
+
+    .scene-video.active::before,
+    .scene-video.active::after {
+      transform: scaleY(1);
+    }
+
+    /* Video overlay gradient for blending edges */
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 20%, transparent 80%, rgba(0,0,0,0.5) 100%),
+        linear-gradient(to right, rgba(0,0,0,0.2) 0%, transparent 15%, transparent 85%, rgba(0,0,0,0.2) 100%);
+    }
+
+    /* Video caption */
+    .video-caption {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 3;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1s ease 1s, transform 1s ease 1s;
+    }
+
+    .scene-video.active .video-caption {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .video-caption h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      letter-spacing: 0.4em;
+      color: rgba(255,255,255,0.8);
+      text-transform: uppercase;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+    }
+
+    .video-caption p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION 2 — video to page 3
+    ══════════════════════════════════════════════════ */
+    .transition-zone-2 {
+      position: relative;
+      height: 40vh;
+      z-index: 3;
+      background: linear-gradient(
+        to bottom,
+        #000 0%,
+        #040a0d 50%,
+        #060d10 100%
+      );
+      overflow: hidden;
+    }
+
+
+    /* ══════════════════════════════════════════════════
+       PAGE 3 — Performance Shot
+    ══════════════════════════════════════════════════ */
+    .scene-3 {
+      z-index: 1;
+    }
+
+    .scene-3 .bg img,
+    .scene-5 .bg img {
+      filter: brightness(0.9);
+      transform: scale(1.15);
+      will-change: transform;
+      transition: transform 0.2s ease-out;
+    }
+
+    /* Person on page 3 — large centered performance shot */
+    .person-layer-3 {
+      position: absolute;
+      z-index: 2;
+      width: 55%;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%) translateY(100%);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .person-layer-3 img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 -10px 40px rgba(0,0,0,0.6));
+    }
+
+    /* Page 3 text overlay */
+    .page3-text-layer {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding-bottom: 10%;
+    }
+
+    @keyframes rgbGlitch {
+      0%, 93%, 97%, 100% { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+      94% { text-shadow: -4px 0 red, 4px 0 cyan; }
+      95% { text-shadow: 4px 0 magenta, -4px 0 lime; }
+      96% { text-shadow: -2px 0 red, 2px 0 blue; }
+    }
+
+    .page3-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 12rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      transform: scaleX(1.2) translateY(30px);
+      opacity: 0;
+      transform-origin: center;
+      will-change: transform, opacity, letter-spacing;
+      animation: rgbGlitch 4s infinite;
+    }
+
+    .page3-subtitle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.8rem, 1.5vw, 1.2rem);
+      letter-spacing: 0.6em;
+      color: rgba(255,255,255, 0.4);
+      text-transform: uppercase;
+      margin-top: 1rem;
+      transform: translateY(10px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle vignette on page 3 */
+    .scene-3::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 70% 70% at 50% 50%,
+        transparent 30%,
+        rgba(0, 0, 0, 0.5) 100%
+      );
+    }
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION 3 — page 3 to gallery
+    ══════════════════════════════════════════════════ */
+    .transition-zone-3 {
+      position: relative;
+      height: 40vh;
+      z-index: 10;
+      background: linear-gradient(
+        to bottom, 
+        #000 0%, 
+        #030608 40%,
+        #060d10 100%
+      );
+      overflow: hidden;
+    }
+
+    .transition-zone-3 .transition-gallery-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .transition-zone-3 .transition-gallery-text p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      letter-spacing: 0.5em;
+      color: rgba(255,255,255, 0.2);
+      text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 4 — Parallax Gallery Showcase
+    ══════════════════════════════════════════════════ */
+    .scene-gallery {
+      position: relative;
+      width: 100vw;
+      min-height: 100vh;
+      background: #050505;
+      overflow: hidden;
+      z-index: 1;
+      padding: 6vh 0 10vh;
+    }
+
+    /* Heading */
+    .gallery-header {
+      text-align: center;
+      padding: 4vh 2rem 5vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gallery-header h2,
+    .gallery-header p,
+    .parallax-card {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .gallery-header h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.9);
+      text-transform: uppercase;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    }
+
+    .gallery-header p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.7rem, 1.2vw, 1rem);
+      letter-spacing: 0.5em;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    /* Grid */
+    .gallery-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 1.5vw;
+      padding: 0 3vw;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Asymmetric layout */
+    .gallery-grid .parallax-card:nth-child(1) { grid-column: span 2; }
+    .gallery-grid .parallax-card:nth-child(4) { grid-column: span 2; }
+
+    /* ── Parallax Card ── */
+    .parallax-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      cursor: pointer;
+      will-change: transform, opacity;
+      perspective: 800px;
+    }
+
+    .parallax-card .card-viewport {
+      position: relative;
+      width: 100%;
+      height: 0;
+      padding-bottom: 65%;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .gallery-grid .parallax-card:nth-child(1) .card-viewport,
+    .gallery-grid .parallax-card:nth-child(4) .card-viewport {
+      padding-bottom: 45%;
+    }
+
+    /* Each layer is absolutely positioned and oversized for parallax movement */
+    .parallax-card .plx-layer {
+      position: absolute;
+      will-change: transform;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Background layer: fills viewport with extra bleed for high-sensitivity parallax */
+    .parallax-card .plx-bg {
+      inset: -30%;
+      z-index: 0;
+    }
+
+    .parallax-card .plx-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.65) saturate(0.85);
+      transition: filter 0.5s ease;
+    }
+
+    /* Table layer: sits at bottom, wider bleed */
+    .parallax-card .plx-table {
+      bottom: -15%;
+      left: -20%;
+      right: -20%;
+      z-index: 1;
+      height: 65%;
+    }
+
+    .parallax-card .plx-table img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom;
+      display: block;
+      filter: brightness(0.75);
+      transition: filter 0.5s ease;
+    }
+
+    /* Person layer: centered, expanded bleed */
+    .parallax-card .plx-person {
+      bottom: -10%;
+      left: -10%;
+      right: -10%;
+      z-index: 2;
+      height: 105%;
+    }
+
+    .parallax-card .plx-person img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom;
+      display: block;
+      filter: drop-shadow(0 4px 20px rgba(0,0,0,0.5));
+      transition: filter 0.5s ease;
+    }
+
+    /* ── Layer Flicker Animations on Hover ── */
+    @keyframes layerFlickerBg {
+      0%, 100% { filter: brightness(0.85) saturate(1.1); }
+      12% { filter: brightness(1.25) saturate(1.35) contrast(1.15); }
+      14% { filter: brightness(0.45) saturate(0.7); }
+      35% { filter: brightness(0.95) saturate(1.15); }
+      55% { filter: brightness(1.15) saturate(1.25); }
+      57% { filter: brightness(0.35) saturate(0.8); }
+      78% { filter: brightness(0.9) saturate(1.1); }
+    }
+
+    @keyframes layerFlickerPerson {
+      0%, 100% { filter: drop-shadow(0 4px 30px rgba(0,0,0,0.6)) brightness(1.05); }
+      18% { filter: drop-shadow(0 0 25px rgba(255,255,255,0.7)) brightness(1.35) contrast(1.25); }
+      20% { filter: drop-shadow(0 0 5px rgba(0,0,0,0.8)) brightness(0.55); }
+      48% { filter: drop-shadow(0 0 25px rgba(255,120,20,0.6)) brightness(1.2); }
+      70% { filter: drop-shadow(0 0 30px rgba(0,255,255,0.5)) brightness(1.3); }
+      72% { filter: drop-shadow(0 0 5px rgba(0,0,0,0.9)) brightness(0.65); }
+    }
+
+    .parallax-card:hover .plx-bg img {
+      animation: layerFlickerBg 2.2s ease-in-out infinite;
+    }
+    .parallax-card:hover .plx-table img {
+      animation: layerFlickerBg 2.8s ease-in-out infinite 0.2s;
+    }
+    .parallax-card:hover .plx-person img {
+      animation: layerFlickerPerson 2.0s ease-in-out infinite 0.1s;
+    }
+
+    /* Glow border on hover */
+    .parallax-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border: 1px solid rgba(255,255,255,0);
+      border-radius: 6px;
+      transition: border-color 0.5s ease, box-shadow 0.5s ease;
+      pointer-events: none;
+    }
+
+    .parallax-card:hover::before {
+      border-color: rgba(255,255,255,0.15);
+      box-shadow: inset 0 0 40px rgba(255,255,255,0.04),
+                  0 8px 40px rgba(0,0,0,0.3);
+    }
+
+    /* Bottom gradient overlay */
+    .parallax-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.55) 0%,
+        transparent 40%,
+        transparent 70%,
+        rgba(0,0,0,0.15) 100%
+      );
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .parallax-card:hover::after {
+      opacity: 0.6;
+    }
+
+    /* Card caption */
+    .parallax-card .card-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
+      padding: 1.2rem 1rem;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.5s ease;
+      opacity: 0;
+    }
+
+    .parallax-card:hover .card-caption {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .card-caption span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.7rem, 1vw, 0.9rem);
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.8);
+      text-transform: uppercase;
+      text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+    }
+
+    /* Ambient glow indicator on hover */
+    .parallax-card .hover-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      background: radial-gradient(
+        ellipse 50% 50% at var(--glow-x, 50%) var(--glow-y, 50%),
+        rgba(255,255,255,0.06) 0%,
+        transparent 70%
+      );
+    }
+
+    .parallax-card:hover .hover-glow {
+      opacity: 1;
+    }
+
+    /* Ambient particles in gallery bg */
+    .gallery-particles {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gallery-particles .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      animation: galleryFloat linear infinite;
+    }
+
+    @keyframes galleryFloat {
+      0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-20vh) translateX(30px); opacity: 0; }
+    }
+
+    /* Vignette */
+    .scene-gallery .gallery-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 80% 80% at 50% 50%,
+        transparent 20%,
+        rgba(0,0,0,0.6) 100%
+      );
+    }
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION 4 — gallery to page 5
+    ══════════════════════════════════════════════════ */
+    .transition-zone-4 {
+      position: relative;
+      height: 10vh;
+      margin-top: -5vh;
+      margin-bottom: -5vh;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom, 
+        transparent 0%, 
+        rgba(0,0,0,0.4) 50%, 
+        transparent 100%
+      );
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%);
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 5 — Energy Shot (was Page 4)
+    ══════════════════════════════════════════════════ */
+    .scene-5 {
+      z-index: 1;
+    }
+
+    .scene-5 .bg img {
+      filter: brightness(0.9);
+    }
+
+    .person-layer-5 {
+      position: absolute;
+      z-index: 2;
+      width: 55%;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      opacity: 1;
+      will-change: transform, opacity;
+      transition: opacity 0.8s ease;
+    }
+
+    .person-layer-5 img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 -10px 40px rgba(0,0,0,0.6));
+    }
+
+    .page5-text-layer {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding-bottom: 10%;
+    }
+
+    .page5-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 12rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      opacity: 1;
+      transform-origin: center;
+      will-change: transform, opacity, letter-spacing;
+      animation: rgbGlitch 3.2s infinite reverse;
+    }
+
+    .page5-subtitle {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.8rem, 1.5vw, 1.2rem);
+      letter-spacing: 0.6em;
+      color: rgba(255,255,255, 0.4);
+      text-transform: uppercase;
+      margin-top: 1rem;
+      opacity: 1;
+      will-change: transform, opacity;
+    }
+
+    .page5-cta {
+      position: absolute;
+      z-index: 4;
+      bottom: 8%;
+      right: 5%;
+      max-width: 35%;
+      text-align: right;
+      pointer-events: none;
+      opacity: 1;
+      will-change: transform, opacity;
+    }
+
+    .scene-5::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 70% 70% at 50% 50%,
+        transparent 30%,
+        rgba(0, 0, 0, 0.5) 100%
+      );
+    }
+
+    /* ── Scroll indicator ── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 3s forwards;
+    }
+
+    .scroll-hint span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+    }
+
+    .scroll-hint .arrow {
+      width: 1px;
+      height: 30px;
+      background: rgba(255,255,255,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-hint .arrow::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255,255,255,0.6);
+      animation: scrollArrow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollArrow {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 1 — Tagline Overlay
+    ══════════════════════════════════════════════════ */
+    .hero-tagline {
+      position: absolute;
+      z-index: 5;
+      bottom: 12%;
+      left: 5%;
+      max-width: 40%;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeSlideUp 1s ease 2.2s forwards;
+    }
+
+    .hero-tagline h2 {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(0.7rem, 1.4vw, 1.1rem);
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.85);
+      text-transform: uppercase;
+      line-height: 1.6;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.6);
+    }
+
+    .hero-tagline p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.65rem, 1vw, 0.85rem);
+      letter-spacing: 0.35em;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      margin-top: 0.8rem;
+      line-height: 1.8;
+    }
+
+    .hero-tagline .accent-line {
+      width: 40px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.6), transparent);
+      margin-bottom: 1rem;
+      animation: lineExpand 1.2s ease 2.6s both;
+    }
+
+    @keyframes fadeSlideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes lineExpand {
+      from { width: 0; opacity: 0; }
+      to { width: 40px; opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION 1 — Enhanced Text
+    ══════════════════════════════════════════════════ */
+    .transition-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 80%;
+      max-width: 600px;
+    }
+
+    .transition-content .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .transition-content .divider span {
+      width: 60px;
+      height: 1px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    .transition-content .divider .diamond {
+      width: 6px;
+      height: 6px;
+      background: rgba(255,255,255,0.25);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .transition-content p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.7rem, 1.2vw, 0.95rem);
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.2);
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 3 — Description Block
+    ══════════════════════════════════════════════════ */
+    .page3-description {
+      position: absolute;
+      z-index: 4;
+      bottom: 8%;
+      left: 5%;
+      max-width: 35%;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(15px);
+      will-change: transform, opacity;
+    }
+
+    .page3-description .accent-line {
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.5), transparent);
+      margin-bottom: 0.8rem;
+    }
+
+    .page3-description p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.65rem, 1vw, 0.85rem);
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    .page3-description .highlight {
+      color: rgba(255,255,255,0.7);
+      font-size: clamp(0.75rem, 1.2vw, 1rem);
+    }
+
+    /* ══════════════════════════════════════════════════
+       PAGE 5 — CTA / Contact Block (was Page 4)
+    ══════════════════════════════════════════════════ */
+    .page5-cta {
+      position: absolute;
+      z-index: 4;
+      bottom: 8%;
+      right: 5%;
+      max-width: 35%;
+      text-align: right;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(15px);
+      will-change: transform, opacity;
+    }
+
+    .page5-cta .accent-line {
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(270deg, rgba(255,255,255,0.5), transparent);
+      margin-bottom: 0.8rem;
+      margin-left: auto;
+    }
+
+    .page5-cta p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(0.65rem, 1vw, 0.85rem);
+      letter-spacing: 0.25em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    .page5-cta .highlight {
+      color: rgba(255,255,255,0.7);
+      font-size: clamp(0.75rem, 1.2vw, 1rem);
+    }
+
+    .page5-cta .contact-line {
+      font-family: 'Syncopate', sans-serif;
+      font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.5);
+      margin-top: 1.2rem;
+      text-transform: uppercase;
+    }
+
+    .page5-cta .contact-line a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      pointer-events: auto;
+      transition: color 0.3s ease;
+    }
+
+    .page5-cta .contact-line a:hover {
+      color: rgba(255,255,255,1);
+    }
+
+    /* ══════════════════════════════════════════════════
+       TRANSITION 2 — Quote
+    ══════════════════════════════════════════════════ */
+    .transition-quote {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 70%;
+      max-width: 500px;
+    }
+
+    .transition-quote p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2vw, 1.6rem);
+      letter-spacing: 0.4em;
+      color: rgba(255,255,255,0.15);
+      text-transform: uppercase;
+      line-height: 1.8;
+      font-style: italic;
+    }
+
+    .transition-quote .quote-dash {
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: rgba(255,255,255,0.2);
+      vertical-align: middle;
+      margin: 0 0.5em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="custom-cursor" id="cursorDot"></div>
+  <div class="cursor-follower" id="cursorFollower"></div>
+
+  <!-- Global Header Navigation -->
+  <nav class="navbar">
+    <a href="#" class="nav-brand">
+      <span class="brand-dot"></span>
+      FLAME
+    </a>
+    <ul class="nav-links">
+      <li><a href="#scene1">Stage</a></li>
+      <li><a href="#sceneVideo">Showcase</a></li>
+      <li><a href="#scene3">Live</a></li>
+      <li><a href="#sceneGallery">Moments</a></li>
+      <li><a href="#scene5">Booking</a></li>
+    </ul>
+    <div class="equalizer-widget" title="Sound Output Status">
+      <div class="equalizer-bars">
+        <div class="equalizer-bar"></div>
+        <div class="equalizer-bar"></div>
+        <div class="equalizer-bar"></div>
+        <div class="equalizer-bar"></div>
+        <div class="equalizer-bar"></div>
+      </div>
+      <span class="equalizer-label">LIVE SOUND</span>
+    </div>
+  </nav>
+
+  <!-- ════════════════ PAGE 1 ════════════════ -->
+  <div class="scene scene-1" id="scene1">
+
+    <!-- Laser sweep -->
+    <div class="laser-beam"></div>
+
+    <!-- Background -->
+    <div class="bg" id="bg1">
+      <img src="background.png" alt="Stage background">
+    </div>
+
+    <!-- Hero Stats -->
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">150+</div>
+        <div class="stat-label">Live Shows</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">40+</div>
+        <div class="stat-label">Cities Burned</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">1.2M</div>
+        <div class="stat-label">Rave Attendees</div>
+      </div>
+    </div>
+
+    <!-- Ember particles -->
+    <div class="ember-container" id="embers1"></div>
+
+    <!-- Scanline overlay -->
+    <div class="scanline-overlay"></div>
+
+    <!-- Table / DJ Booth -->
+    <div class="table-layer" id="table1">
+      <div class="parallax-wrapper" id="tableParallax">
+        <img src="table.png" alt="DJ table">
+        <div class="fade-overlay"></div>
+        <div class="black-extension"></div>
+      </div>
+    </div>
+
+    <!-- FLAME TEXT — behind person, in front of background -->
+    <div class="flame-text-layer" id="textLayer1">
+      <span class="flame-text" data-text="FLAME">FLAME</span>
+    </div>
+
+    <!-- Person / DJ (behind table, in front of text) -->
+    <div class="person-layer" id="person1">
+      <div class="parallax-wrapper" id="personParallax">
+        <img src="person.png" alt="DJ performing">
+        <div class="fade-overlay"></div>
+        <div class="black-extension"></div>
+      </div>
+    </div>
+
+    <!-- Hero Tagline -->
+    <div class="hero-tagline">
+      <div class="accent-line"></div>
+      <h2>Igniting Stages.<br>Commanding Crowds.</h2>
+      <p>Where bass meets chaos — every set is a wildfire.<br>No two nights burn the same.</p>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="arrow"></div>
+    </div>
+
+  </div>
+
+
+  <!-- ════════════════ TRANSITION 1 ════════════════ -->
+  <div class="transition-zone" id="transZone1">
+    <!-- Scrolling Marquee Ticker -->
+    <div class="marquee-ticker">
+      <div class="marquee-content">
+        🔥 WORLD TOUR 2026 🔥 TOKYO • BERLIN • IBIZA • LONDON • MIAMI • SYDNEY • AMSTERDAM • LOS ANGELES • TOKYO • BERLIN • IBIZA • LONDON • MIAMI • SYDNEY • AMSTERDAM • LOS ANGELES
+      </div>
+    </div>
+    <div class="transition-content">
+      <div class="divider">
+        <span></span>
+        <div class="diamond"></div>
+        <span></span>
+      </div>
+      <p class="typewriter-reveal" id="tw1">From underground warehouses to festival main stages — FLAME doesn't just play music. He detonates it.</p>
+    </div>
+    <div class="transition-text">Watch The Show</div>
+  </div>
+
+
+  <!-- ════════════════ PAGE 2 — VIDEO ════════════════ -->
+  <div class="scene-video" id="sceneVideo">
+    <video muted loop playsinline>
+      <source src="VID-20260716-WA0006.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+    
+    <!-- Track HUD -->
+    <div class="track-hud">
+      <div class="track-title">NOW PLAYING: FLAME - IGNITION (LIVE EDIT)</div>
+      <div class="track-meta">BPM: 128 // KEY: F MINOR // SOUND LEVEL: 120dB</div>
+    </div>
+
+    <!-- Sound Mute/Unmute Toggle -->
+    <button class="video-sound-toggle" id="soundToggleBtn">
+      <span id="soundIcon">🔇</span> <span id="soundText">UNMUTE AUDIO</span>
+    </button>
+
+    <div class="video-caption">
+      <h3>Live Performance</h3>
+      <p>When the lights drop and the bass hits — this is where it all happens</p>
+    </div>
+  </div>
+
+
+  <!-- ════════════════ TRANSITION 2 ════════════════ -->
+  <div class="transition-zone-2" id="transZone2">
+    <div class="transition-quote">
+      <p class="typewriter-reveal" id="tw2"><span class="quote-dash"></span>Music is the weapon. The stage is the battlefield.<span class="quote-dash"></span></p>
+    </div>
+  </div>
+
+
+  <!-- ════════════════ PAGE 3 ════════════════ -->
+  <div class="scene scene-3" id="scene3">
+
+    <!-- Background -->
+    <div class="bg">
+      <img src="page2/background.png" alt="Dark smoky background">
+    </div>
+
+    <!-- Smoke particles -->
+    <div class="ember-container" id="embers3"></div>
+
+    <!-- Scanline -->
+    <div class="scanline-overlay"></div>
+
+    <!-- Tour Widget -->
+    <div class="tour-widget" id="tourWidget">
+      <div class="tour-title">World Tour '26</div>
+      <ul class="tour-list">
+        <li class="tour-item"><span class="city">TOKYO WAREHOUSE</span> <span class="date">AUG 14</span></li>
+        <li class="tour-item"><span class="city">BERLIN BERGHAIN</span> <span class="date">SEP 02</span></li>
+        <li class="tour-item"><span class="city">IBIZA UNTOLD</span> <span class="date">SEP 18</span></li>
+        <li class="tour-item"><span class="city">MIAMI ULTRA</span> <span class="date">OCT 05</span></li>
+      </ul>
+    </div>
+
+    <!-- Text behind person -->
+    <div class="page3-text-layer">
+      <h2 class="page3-title" id="page3Title">LIVE</h2>
+      <p class="page3-subtitle" id="page3Sub">Every night is a new religion</p>
+    </div>
+
+    <!-- Description block -->
+    <div class="page3-description" id="page3Desc">
+      <div class="accent-line"></div>
+      <p class="highlight">Raw. Unfiltered. Unstoppable.</p>
+      <p>3,000 watts of pure adrenaline. Crowds that move like one heartbeat. Sets that rewrite the rules of what a night can feel like.</p>
+    </div>
+
+    <!-- Person -->
+    <div class="person-layer-3" id="person3">
+      <img src="page2/person.png" alt="DJ performing live">
+    </div>
+
+  </div>
+
+  <!-- ════════════════ TRANSITION 3 ════════════════ -->
+  <div class="transition-zone-3">
+    <div class="transition-gallery-text">
+      <p>Behind The Scenes</p>
+    </div>
+  </div>
+
+
+  <!-- ════════════════ PAGE 4 — GALLERY ════════════════ -->
+  <div class="scene-gallery" id="sceneGallery">
+
+    <!-- Ambient particles -->
+    <div class="gallery-particles" id="galleryParticles"></div>
+
+    <!-- Vignette -->
+    <div class="gallery-vignette"></div>
+
+    <!-- Header -->
+    <div class="gallery-header">
+      <h2 id="galleryTitle">Moments</h2>
+      <p id="gallerySub">Captured in the chaos</p>
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="gallery-grid" id="galleryGrid">
+
+      <!-- Card 1: bg1 + person1 + table1 -->
+      <div class="parallax-card">
+        <span class="card-badge">MAIN STAGE</span>
+        <div class="card-viewport">
+          <div class="plx-layer plx-bg"><img src="gallery/background1.png" alt="Stage 1"></div>
+          <div class="plx-layer plx-table"><img src="gallery/table1.png" alt="Table 1"></div>
+          <div class="plx-layer plx-person"><img src="gallery/person1.png" alt="DJ 1"></div>
+          <div class="hover-glow"></div>
+        </div>
+        <div class="card-caption"><span>The Crowd Ignites</span></div>
+      </div>
+
+      <!-- Card 3: bg3 + person3 (no table) -->
+      <div class="parallax-card">
+        <span class="card-badge">MIDNIGHT RAVE</span>
+        <div class="card-viewport">
+          <div class="plx-layer plx-bg"><img src="gallery/background3.png" alt="Stage 3"></div>
+          <div class="plx-layer plx-person"><img src="gallery/person3.png" alt="DJ 3"></div>
+          <div class="hover-glow"></div>
+        </div>
+        <div class="card-caption"><span>Midnight Ritual</span></div>
+      </div>
+
+      <!-- Card 4: bg4 + person4 (no table) -->
+      <div class="parallax-card">
+        <span class="card-badge">FESTIVAL HEADLINER</span>
+        <div class="card-viewport">
+          <div class="plx-layer plx-bg"><img src="gallery/background4.png" alt="Stage 4"></div>
+          <div class="plx-layer plx-person"><img src="gallery/person4.png" alt="DJ 4"></div>
+          <div class="hover-glow"></div>
+        </div>
+        <div class="card-caption"><span>Under The Lights</span></div>
+      </div>
+
+      <!-- Card 5: bg5 + person5 (no table) -->
+      <div class="parallax-card">
+        <span class="card-badge">BASS DROP</span>
+        <div class="card-viewport">
+          <div class="plx-layer plx-bg"><img src="gallery/background5.png" alt="Stage 5"></div>
+          <div class="plx-layer plx-person"><img src="gallery/person5.png" alt="DJ 5"></div>
+          <div class="hover-glow"></div>
+        </div>
+        <div class="card-caption"><span>Bass Drop</span></div>
+      </div>
+
+      <!-- Card 6: bg6 + person6 (no table) -->
+      <div class="parallax-card">
+        <span class="card-badge">AFTERDARK</span>
+        <div class="card-viewport">
+          <div class="plx-layer plx-bg"><img src="gallery/background6.png" alt="Stage 6"></div>
+          <div class="plx-layer plx-person"><img src="gallery/person6.png" alt="DJ 6"></div>
+          <div class="hover-glow"></div>
+        </div>
+        <div class="card-caption"><span>Neon Haze</span></div>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ════════════════ TRANSITION 4 ════════════════ -->
+  <div class="transition-zone-4"></div>
+
+
+  <!-- ════════════════ PAGE 5 (was Page 4) ════════════════ -->
+  <div class="scene scene-5" id="scene5">
+
+    <!-- Background -->
+    <div class="bg">
+      <img src="page4/background.png" alt="Dark smoky background">
+    </div>
+
+    <!-- Smoke particles -->
+    <div class="ember-container" id="embers5"></div>
+
+    <!-- Scanline -->
+    <div class="scanline-overlay"></div>
+
+    <!-- Text behind person -->
+    <div class="page5-text-layer">
+      <h2 class="page5-title" id="page5Title">ENERGY</h2>
+      <p class="page5-subtitle" id="page5Sub">The drop never stops</p>
+    </div>
+
+    <!-- CTA / Booking block -->
+    <div class="page5-cta" id="page5Cta">
+      <div class="accent-line"></div>
+      <p class="highlight">Ready to burn?</p>
+      <p>Booking now for festivals, club nights, and private events. Bring the FLAME to your stage.</p>
+      
+      <button class="booking-btn" onclick="alert('Booking Inquiry sent! FLAME team will respond shortly.')">INITIATE BOOKING →</button>
+
+      <div class="social-matrix">
+        <a href="#" target="_blank">SPOTIFY</a>
+        <a href="#" target="_blank">SOUNDCLOUD</a>
+        <a href="#" target="_blank">INSTAGRAM</a>
+        <a href="#" target="_blank">YOUTUBE</a>
+      </div>
+      <p class="contact-line" style="margin-top:0.8rem;"><a href="mailto:booking@flamedj.com">BOOKING@FLAMEDJ.COM</a></p>
+    </div>
+
+    <!-- Person -->
+    <div class="person-layer-5" id="person5">
+      <img src="page4/person.png" alt="DJ performing live">
+    </div>
+
+  </div>
+
+  <script>
+    // Split FLAME text into individual characters for staggered animation
+    const flameEl = document.querySelector('.flame-text');
+    if (flameEl) {
+      const text = flameEl.textContent;
+      flameEl.textContent = '';
+      text.split('').forEach(char => {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.textContent = char;
+        flameEl.appendChild(span);
+      });
+    }
+
+    // IntersectionObserver — trigger video page when scrolled into view
+    const videoSection = document.getElementById('sceneVideo');
+    const video = videoSection.querySelector('video');
+
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          videoSection.classList.add('active');
+          video.play();
+        } else {
+          videoSection.classList.remove('active');
+          video.pause();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    videoObserver.observe(videoSection);
+
+    // ── Generate gallery particles ──
+    const particleContainer = document.getElementById('galleryParticles');
+    if (particleContainer) {
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (6 + Math.random() * 10) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+        particleContainer.appendChild(p);
+      }
+    }
+
+    // Parallax elements for Page 1
+    const bg1Img = document.querySelector('#bg1 img');
+    const tableParallax = document.getElementById('tableParallax');
+    const textLayer1 = document.getElementById('textLayer1');
+    const personParallax = document.getElementById('personParallax');
+
+    // Parallax elements for Page 3
+    const scene3 = document.getElementById('scene3');
+    const person3 = document.getElementById('person3');
+    const page3Title = document.getElementById('page3Title');
+    const page3Sub = document.getElementById('page3Sub');
+
+    // Gallery elements (Page 4)
+    const sceneGallery = document.getElementById('sceneGallery');
+    const galleryTitle = document.getElementById('galleryTitle');
+    const gallerySub = document.getElementById('gallerySub');
+    const galleryCards = document.querySelectorAll('.parallax-card');
+
+    // Tour widget (referenced inside updateParallax, must exist before it's called)
+    const tourWidget = document.getElementById('tourWidget');
+
+    // Parallax elements for Page 5 (was Page 4)
+    const scene5 = document.getElementById('scene5');
+    const person5 = document.getElementById('person5');
+    const page5Title = document.getElementById('page5Title');
+    const page5Sub = document.getElementById('page5Sub');
+
+    // Content elements
+    const page3Desc = document.getElementById('page3Desc');
+    const page5Cta = document.getElementById('page5Cta');
+
+    let targetScrollY = window.scrollY;
+    let currentScrollY = window.scrollY;
+    let isAnimating = false;
+
+    // Mouse Hover Parallax targets and current values for Page 3 & Page 5
+    let mouse3X = 0, mouse3Y = 0, targetMouse3X = 0, targetMouse3Y = 0;
+    let mouse5X = 0, mouse5Y = 0, targetMouse5X = 0, targetMouse5Y = 0;
+
+    function wakeAnimationLoop() {
+      if (!isAnimating) {
+        isAnimating = true;
+        window.requestAnimationFrame(animationLoop);
+      }
+    }
+
+    // Global mouse tracking so hover parallax responds instantly anywhere in viewport
+    window.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) - 0.5;
+      const ny = (e.clientY / window.innerHeight) - 0.5;
+      targetMouse3X = targetMouse5X = nx;
+      targetMouse3Y = targetMouse5Y = ny;
+      wakeAnimationLoop();
+    });
+
+    // Cache absolute top positions
+    let scene3Top = 0;
+    let galleryTop = 0;
+    let scene5Top = 0;
+    
+    function updateScenePositions() {
+      scene3Top = scene3.getBoundingClientRect().top + window.scrollY;
+      if (sceneGallery) galleryTop = sceneGallery.getBoundingClientRect().top + window.scrollY;
+      scene5Top = scene5.getBoundingClientRect().top + window.scrollY;
+    }
+    window.addEventListener('resize', updateScenePositions);
+    window.addEventListener('load', updateScenePositions);
+    updateScenePositions();
+
+    window.addEventListener('scroll', () => {
+      targetScrollY = window.scrollY;
+      if (!isAnimating) {
+        isAnimating = true;
+        window.requestAnimationFrame(animationLoop);
+      }
+    });
+
+    function animationLoop() {
+      currentScrollY += (targetScrollY - currentScrollY) * 0.1;
+
+      // Lerp mouse offsets for Page 3 and Page 5
+      mouse3X += (targetMouse3X - mouse3X) * 0.08;
+      mouse3Y += (targetMouse3Y - mouse3Y) * 0.08;
+
+      mouse5X += (targetMouse5X - mouse5X) * 0.08;
+      mouse5Y += (targetMouse5Y - mouse5Y) * 0.08;
+
+      const deltaScroll = Math.abs(targetScrollY - currentScrollY);
+      const deltaMouse3 = Math.abs(targetMouse3X - mouse3X) + Math.abs(targetMouse3Y - mouse3Y);
+      const deltaMouse5 = Math.abs(targetMouse5X - mouse5X) + Math.abs(targetMouse5Y - mouse5Y);
+
+      if (deltaScroll < 0.5 && deltaMouse3 < 0.001 && deltaMouse5 < 0.001) {
+        currentScrollY = targetScrollY;
+        isAnimating = false;
+      } else {
+        window.requestAnimationFrame(animationLoop);
+      }
+
+      updateParallax(currentScrollY);
+    }
+
+    function updateParallax(scrollY) {
+      const windowHeight = window.innerHeight;
+
+      // ---- PAGE 1 Parallax ----
+      if (scrollY < windowHeight * 1.5) {
+        if (bg1Img) bg1Img.style.transform = `translate3d(0, ${scrollY * 0.7}px, 0)`;
+        if (textLayer1) textLayer1.style.transform = `translate3d(0, ${scrollY * 0.4}px, 0)`;
+        if (personParallax) personParallax.style.transform = `translate3d(0, ${scrollY * 0.0}px, 0)`;
+        if (tableParallax) tableParallax.style.transform = `translate3d(0, ${scrollY * -0.4}px, 0)`;
+
+        const extOpacity = Math.min(1, scrollY / (windowHeight * 0.2));
+        document.querySelectorAll('.black-extension, .fade-overlay').forEach(el => {
+          el.style.opacity = extOpacity;
+        });
+      }
+
+      // ---- PAGE 3 Parallax & Mouse Hover Parallax ----
+      if (scene3) {
+        const scene3BgImg = document.querySelector('#scene3 .bg img');
+        const page3TextLayer = document.querySelector('.page3-text-layer');
+
+        if (scene3BgImg) {
+          scene3BgImg.style.transform = `scale(1.2) translate3d(${mouse3X * -50}px, ${mouse3Y * -35}px, 0)`;
+        }
+
+        if (page3TextLayer) {
+          page3TextLayer.style.transform = `translate3d(${mouse3X * -35}px, ${mouse3Y * -25}px, 0)`;
+        }
+
+        const rect3 = scene3.getBoundingClientRect();
+        let progress = (windowHeight - rect3.top) / (windowHeight * 0.7);
+        progress = Math.max(0, Math.min(1, progress));
+
+        const personTranslateY = (1 - progress) * 100; 
+        const personOpacity = Math.max(0.4, Math.min(1, progress / 0.3));
+        if (person3) {
+          person3.style.transform = `translate3d(calc(-50% + ${mouse3X * 90}px), calc(${personTranslateY}% + ${mouse3Y * 60}px), 0)`;
+          person3.style.opacity = personOpacity;
+        }
+
+        const titleProgress = Math.max(0, Math.min(1, progress / 0.7));
+        const titleTranslateY = 30 - (titleProgress * 30);
+        const titleLetterSpacing = 0.05 + (titleProgress * 0.25);
+        if (page3Title) {
+          page3Title.style.transform = `scale3d(1.2, 1, 1) translate3d(${mouse3X * -30}px, calc(${titleTranslateY}px + ${mouse3Y * -20}px), 0)`;
+          page3Title.style.letterSpacing = `${titleLetterSpacing}em`;
+          page3Title.style.opacity = Math.max(titleProgress, 0.6);
+        }
+
+        const subProgress = Math.max(0, Math.min(1, progress / 0.7));
+        const subTranslateY = 10 - (subProgress * 10);
+        if (page3Sub) {
+          page3Sub.style.transform = `translate3d(${mouse3X * -20}px, calc(${subTranslateY}px + ${mouse3Y * -15}px), 0)`;
+          page3Sub.style.opacity = Math.max(subProgress, 0.6);
+        }
+
+        if (page3Desc) {
+          const descProgress = Math.max(0, Math.min(1, progress / 0.8));
+          const descTranslateY = 15 - (descProgress * 15);
+          page3Desc.style.transform = `translate3d(${mouse3X * 65}px, calc(${descTranslateY}px + ${mouse3Y * 45}px), 0)`;
+          page3Desc.style.opacity = Math.max(descProgress, 0.6);
+        }
+
+        if (tourWidget) {
+          tourWidget.style.transform = `translate3d(${mouse3X * -60}px, ${mouse3Y * -40}px, 0)`;
+        }
+      }
+
+      // ---- PAGE 4 — GALLERY Parallax ----
+      if (sceneGallery) {
+        const galRect = sceneGallery.getBoundingClientRect();
+        let galProgress = (windowHeight - galRect.top) / (windowHeight * 0.7);
+        galProgress = Math.max(0, Math.min(1, galProgress));
+
+        if (galleryTitle) {
+          const headerProg = Math.max(0, Math.min(1, galProgress));
+          galleryTitle.style.opacity = Math.max(headerProg, 0.6);
+          galleryTitle.style.transform = `translateY(${30 - headerProg * 30}px)`;
+        }
+        if (gallerySub) {
+          const subProg = Math.max(0, Math.min(1, galProgress));
+          gallerySub.style.opacity = Math.max(subProg, 0.6);
+          gallerySub.style.transform = `translateY(${15 - subProg * 15}px)`;
+        }
+
+        galleryCards.forEach((card, i) => {
+          const cardDelay = 0.05 + i * 0.05;
+          const cardProg = Math.max(0, Math.min(1, (galProgress - cardDelay) / 0.5));
+          const ease = cardProg < 0.5 
+            ? 4 * cardProg * cardProg * cardProg 
+            : 1 - Math.pow(-2 * cardProg + 2, 3) / 2;
+          card.style.opacity = Math.max(ease, 0.5);
+          card.style.transform = `translateY(${60 - ease * 60}px) scale(${0.95 + ease * 0.05})`;
+        });
+      }
+
+      // ---- PAGE 5 Parallax & Mouse Hover Parallax ----
+      if (scene5) {
+        const scene5BgImg = document.querySelector('#scene5 .bg img');
+        const page5TextLayer = document.querySelector('.page5-text-layer');
+
+        if (scene5BgImg) {
+          scene5BgImg.style.transform = `scale(1.2) translate3d(${mouse5X * -50}px, ${mouse5Y * -35}px, 0)`;
+        }
+
+        if (page5TextLayer) {
+          page5TextLayer.style.transform = `translate3d(${mouse5X * -35}px, ${mouse5Y * -25}px, 0)`;
+        }
+
+        const rect5 = scene5.getBoundingClientRect();
+        let progress5 = (windowHeight - rect5.top) / (windowHeight * 0.7);
+        progress5 = Math.max(0, Math.min(1, progress5));
+
+        const personTranslateY5 = (1 - progress5) * 100; 
+        const personOpacity5 = Math.max(0.4, Math.min(1, progress5 / 0.3)); 
+        if (person5) {
+          person5.style.transform = `translate3d(calc(-50% + ${mouse5X * 90}px), calc(${personTranslateY5}% + ${mouse5Y * 60}px), 0)`;
+          person5.style.opacity = personOpacity5;
+        }
+
+        const titleProgress5 = Math.max(0, Math.min(1, progress5 / 0.7));
+        const titleTranslateY5 = 30 - (titleProgress5 * 30);
+        const titleLetterSpacing5 = 0.05 + (titleProgress5 * 0.25);
+        if (page5Title) {
+          page5Title.style.transform = `scale3d(1.2, 1, 1) translate3d(${mouse5X * -30}px, calc(${titleTranslateY5}px + ${mouse5Y * -20}px), 0)`;
+          page5Title.style.letterSpacing = `${titleLetterSpacing5}em`;
+          page5Title.style.opacity = Math.max(titleProgress5, 0.6);
+        }
+
+        const subProgress5 = Math.max(0, Math.min(1, progress5 / 0.7));
+        const subTranslateY5 = 10 - (subProgress5 * 10);
+        if (page5Sub) {
+          page5Sub.style.transform = `translate3d(${mouse5X * -20}px, calc(${subTranslateY5}px + ${mouse5Y * -15}px), 0)`;
+          page5Sub.style.opacity = Math.max(subProgress5, 0.6);
+        }
+
+        if (page5Cta) {
+          const ctaProgress = Math.max(0, Math.min(1, progress5 / 0.8));
+          const ctaTranslateY = 15 - (ctaProgress * 15);
+          page5Cta.style.transform = `translate3d(${mouse5X * 65}px, calc(${ctaTranslateY}px + ${mouse5Y * 45}px), 0)`;
+          page5Cta.style.opacity = Math.max(ctaProgress, 0.6);
+        }
+      }
+    }
+    
+    // ══════════════════════════════════════════════════
+    // MULTI-LAYER PARALLAX ON GALLERY CARDS (HOVER)
+    // Each layer moves at a different speed based on mouse position,
+    // just like the scroll parallax on pages 1, 3, 5
+    // ══════════════════════════════════════════════════
+    const parallaxSpeeds = {
+      'plx-bg':     { x: 30, y: 22 },   // Background: high sensitivity
+      'plx-table':  { x: 60, y: 40 },   // Table: high sensitivity
+      'plx-person': { x: 90, y: 65 },   // Person: maximum dynamic depth sensitivity
+    };
+
+    galleryCards.forEach(card => {
+      const layers = card.querySelectorAll('.plx-layer');
+      const glowEl = card.querySelector('.hover-glow');
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        // Normalized position: -0.5 to 0.5
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+        layers.forEach(layer => {
+          let speed = { x: 10, y: 8 };
+          for (const [cls, spd] of Object.entries(parallaxSpeeds)) {
+            if (layer.classList.contains(cls)) { speed = spd; break; }
+          }
+          // Move opposite to cursor for depth effect
+          layer.style.transform = `translate3d(${nx * -speed.x}px, ${ny * -speed.y}px, 0)`;
+        });
+
+        // Move glow indicator to follow cursor
+        if (glowEl) {
+          const gx = ((e.clientX - rect.left) / rect.width) * 100;
+          const gy = ((e.clientY - rect.top) / rect.height) * 100;
+          glowEl.style.setProperty('--glow-x', gx + '%');
+          glowEl.style.setProperty('--glow-y', gy + '%');
+        }
+      });
+
+      card.addEventListener('mouseleave', () => {
+        // Smoothly reset all layers
+        layers.forEach(layer => {
+          layer.style.transition = 'transform 0.5s ease-out';
+          layer.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => {
+            layer.style.transition = 'transform 0.15s ease-out';
+          }, 500);
+        });
+      });
+    });
+
+    // Trigger scroll event once to set initial state
+    updateParallax(window.scrollY);
+
+    // ══════════════════════════════════════════════════
+    // EMBER / SMOKE PARTICLE SYSTEM
+    // ══════════════════════════════════════════════════
+    function spawnEmbers(containerId, count, type) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      for (let i = 0; i < count; i++) {
+        const ember = document.createElement('div');
+        ember.className = `ember ember--${type}`;
+        const size = type === 'fire' 
+          ? (2 + Math.random() * 4) 
+          : (15 + Math.random() * 40);
+        ember.style.width = size + 'px';
+        ember.style.height = size + 'px';
+        ember.style.left = (Math.random() * 100) + '%';
+        ember.style.bottom = (-10 - Math.random() * 20) + '%';
+        ember.style.setProperty('--drift-x', (Math.random() * 80 - 40) + 'px');
+        ember.style.animationDuration = (type === 'fire' ? 4 + Math.random() * 6 : 10 + Math.random() * 15) + 's';
+        ember.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(ember);
+      }
+    }
+
+    // Page 1: fire embers
+    spawnEmbers('embers1', 20, 'fire');
+    spawnEmbers('embers1', 8, 'smoke');
+
+    // Page 3: mostly smoke
+    spawnEmbers('embers3', 6, 'fire');
+    spawnEmbers('embers3', 12, 'smoke');
+
+    // Page 5: fire + smoke
+    spawnEmbers('embers5', 10, 'fire');
+    spawnEmbers('embers5', 10, 'smoke');
+
+
+    // ══════════════════════════════════════════════════
+    // TYPEWRITER REVEAL ON SCROLL
+    // ══════════════════════════════════════════════════
+    document.querySelectorAll('.typewriter-reveal').forEach(el => {
+      // Wrap each word in a span (preserve existing HTML spans like quote-dash)
+      const original = el.innerHTML;
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = original;
+
+      let wordIndex = 0;
+      function wrapTextNodes(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const words = node.textContent.split(/\s+/).filter(w => w.length > 0);
+          if (words.length === 0) return;
+          const fragment = document.createDocumentFragment();
+          words.forEach((word, i) => {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.textContent = word;
+            span.style.transitionDelay = (wordIndex * 0.06) + 's';
+            fragment.appendChild(span);
+            wordIndex++;
+            if (i < words.length - 1) {
+              fragment.appendChild(document.createTextNode(' '));
+            }
+          });
+          node.parentNode.replaceChild(fragment, node);
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          // Keep existing elements (like span.quote-dash)
+          Array.from(node.childNodes).forEach(wrapTextNodes);
+        }
+      }
+      Array.from(tempDiv.childNodes).forEach(wrapTextNodes);
+      el.innerHTML = tempDiv.innerHTML;
+    });
+
+    // Observe typewriter elements
+    const twObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.typewriter-reveal').forEach(el => {
+      twObserver.observe(el);
+    });
+
+
+    // ══════════════════════════════════════════════════
+    // BEAT PULSE ON VIDEO CAPTION
+    // ══════════════════════════════════════════════════
+    const videoCaptionEl = document.querySelector('.video-caption');
+    const beatObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          videoCaptionEl.classList.add('beat-pulse');
+        } else {
+          videoCaptionEl.classList.remove('beat-pulse');
+        }
+      });
+    }, { threshold: 0.5 });
+    if (videoCaptionEl) beatObserver.observe(videoSection);
+
+
+    // ══════════════════════════════════════════════════
+    // ENHANCED GLITCH ON PAGE 3/5 TITLES
+    // ══════════════════════════════════════════════════
+    // Override animation when visible for intensified glitch
+    const glitchTitles = [page3Title, page5Title];
+    const glitchObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const el = entry.target;
+        if (entry.isIntersecting) {
+          el.style.animationName = 'intensiveGlitch';
+          el.style.animationDuration = '5s';
+        }
+      });
+    }, { threshold: 0.3 });
+
+    glitchTitles.forEach(el => {
+      if (el) glitchObserver.observe(el);
+    });
+
+    // ══════════════════════════════════════════════════
+    // CUSTOM CURSOR TRACKER
+    // ══════════════════════════════════════════════════
+    const cursorDot = document.getElementById('cursorDot');
+    const cursorFollower = document.getElementById('cursorFollower');
+
+    if (cursorDot && cursorFollower) {
+      window.addEventListener('mousemove', (e) => {
+        cursorDot.style.left = e.clientX + 'px';
+        cursorDot.style.top = e.clientY + 'px';
+
+        cursorFollower.style.left = e.clientX + 'px';
+        cursorFollower.style.top = e.clientY + 'px';
+      });
+
+      document.querySelectorAll('a, button, .parallax-card').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursorFollower.style.width = '50px';
+          cursorFollower.style.height = '50px';
+          cursorFollower.style.borderColor = 'rgba(255, 51, 0, 0.8)';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursorFollower.style.width = '32px';
+          cursorFollower.style.height = '32px';
+          cursorFollower.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        });
+      });
+    }
+
+    // ══════════════════════════════════════════════════
+    // VIDEO AUDIO TOGGLE
+    // ══════════════════════════════════════════════════
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundText = document.getElementById('soundText');
+
+    if (soundToggleBtn && video) {
+      soundToggleBtn.addEventListener('click', () => {
+        if (video.muted) {
+          video.muted = false;
+          soundIcon.textContent = '🔊';
+          soundText.textContent = 'MUTE AUDIO';
+          soundToggleBtn.style.borderColor = '#ff3300';
+        } else {
+          video.muted = true;
+          soundIcon.textContent = '🔇';
+          soundText.textContent = 'UNMUTE AUDIO';
+          soundToggleBtn.style.borderColor = 'rgba(255,255,255,0.2)';
+        }
+      });
+    }
+
+    // ══════════════════════════════════════════════════
+    // TOUR WIDGET SCROLL ANIMATION
+    // ══════════════════════════════════════════════════
+    if (tourWidget && scene3) {
+      const tourObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            tourWidget.style.opacity = '1';
+            tourWidget.style.transform = 'translateY(0)';
+          }
+        });
+      }, { threshold: 0.4 });
+      tourObserver.observe(scene3);
+    }
+
+  </script>
+</body>
+</html>
+
